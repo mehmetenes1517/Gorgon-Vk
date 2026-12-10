@@ -125,7 +125,6 @@ namespace Gorgon {
         /// drawing layer
         Widgets::Panel ui;
 
-    private:
 
         void activate_scene();
 
