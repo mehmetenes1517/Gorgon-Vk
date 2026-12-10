@@ -126,9 +126,9 @@ namespace Gorgon {
         Widgets::Panel ui;
 
 
-        void activate_scene();
+        virtual void activate_scene();
 
-        void deactivate_scene();
+        virtual void deactivate_scene();
         
         Gorgon::Layer  main;
         bool mouseinput = false;
