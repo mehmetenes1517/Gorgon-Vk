@@ -11,7 +11,7 @@ Gorgon is a cross-platform framework for games and visual applications. It provi
 * **Image Processing & Formats** (Software image transformations, scaling/interpolation, image encoding/decoding for PNG, JPEG, LZMA)
 * **UI & Widgets** (Retained-mode UI framework, layout organizers [Flow, List], template-driven styling with composer, STL-like typed widgets [e.g. `List<T>`, `Inputbox<T>`], core controls [Button, Checkbox, Textbox, MarkdownLabel, Panel, ColorPicker, Scrollbars], ready-to-use standard dialog boxes, custom DialogWindow, and built-in tooltip system)
 * **Input & Shortcuts** (Keyboard & mouse event handling, modifier tracking, KeyRepeater, customizable Shortcut manager with multi-key chords and color bindings)
-* **OpenRGB Support** (Hardware RGB integration for keyboards, LED strips, single LEDs, custom effects [fade, pulse, blink, explosion, swipe, reactive], progressbars, shortcut action-key highlighting)
+* **RGB Hardware Lighting Support** (Backend-agnostic RGB integration for keyboards, LED strips, and single LEDs with capability queries and OpenRGB backend; custom effects [fade, pulse, blink, explosion, swipe, reactive], progressbars, shortcut action-key highlighting)
 * **Animation System** (Governors, Controllers, Timers, tweening, and timeline progress tracking)
 * **Audio & Sound** (Multi-channel sound playback, 3D spatial audio environment, streaming audio controllers, PulseAudio backend, format loaders for WAV, OGG Vorbis, FLAC)
 * **Scripting Engine (GScript)** (Embedded language compiler & virtual machine, AST & intermediate bytecode generation, runtime scopes, reflection & C++ binding)
@@ -109,6 +109,13 @@ On Linux, installation doesn't require an IDE. You can configure, build, and ins
    ```
    *(Note: This target automatically handles privilege elevation. A visual GUI prompt or terminal window will appear asking for your sudo password to copy files to `/usr/local`).*
 
+### Building the OpenGL Variant (`Gorgon_gl`)
+Vulkan is the default graphics backend (`Gorgon`). To build and install the OpenGL variant (`Gorgon_gl`) alongside it, pass `-DGraphicsLibrary=OpenGL` when configuring:
+```bash
+cmake --preset Default -DGraphicsLibrary=OpenGL
+cmake --build build/Default --target install_sdk
+```
+
 ### Documentation
 Generating documentation requires Doxygen. Upon installation, a shortcut is automatically generated:
 * **Windows:** Look for the "Gorgon Documentation" shortcut on your Desktop.
@@ -117,6 +124,22 @@ Generating documentation requires Doxygen. Upon installation, a shortcut is auto
 ---
 
 ## Getting Started
+
+### CMake Project Setup & Switching Backends
+In your application's `CMakeLists.txt`, choose the backend via the package and target name:
+```cmake
+# Vulkan (default)
+find_package(Gorgon REQUIRED)
+target_link_libraries(${PROJECT_NAME} Gorgon::Gorgon)
+
+# OpenGL
+# find_package(Gorgon_gl REQUIRED)
+# target_link_libraries(${PROJECT_NAME} Gorgon::Gorgon_gl)
+```
+If you want to link against a local, uninstalled Gorgon build tree (for example `build/Maintainer` configured with `EXPORT_BUILD_TREE=ON`) instead of the system-wide installation, pass its build directory when configuring your application:
+```bash
+cmake -B build -DGorgon_gl_DIR=/path/to/Gorgon/build/Maintainer
+```
 
 Gorgon completely abstracts platform-specific entry points (like `WinMain` vs `main`). Simply include the entry point header and implement your logic using standard C++ vectors:
 
