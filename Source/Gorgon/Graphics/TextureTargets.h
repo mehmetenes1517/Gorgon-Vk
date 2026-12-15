@@ -127,8 +127,6 @@ namespace Gorgon :: Graphics {
             Geometry::Pointf t3 = lerpUV(u1, v1);
             Geometry::Pointf t4 = lerpUV(u0, v1);
 
-            float hw = size.Width  * 0.5f;
-            float hh = size.Height * 0.5f;
 
             auto transform = [&](float x, float y) {
                 return Geometry::Pointf(
@@ -137,10 +135,10 @@ namespace Gorgon :: Graphics {
                 );
             };
 
-            Geometry::Pointf p1 = transform(-hw, -hh); 
-            Geometry::Pointf p2 = transform( hw, -hh); 
-            Geometry::Pointf p3 = transform( hw,  hh); 
-            Geometry::Pointf p4 = transform(-hw,  hh); 
+            Geometry::Pointf p1 = transform(0, 0); 
+            Geometry::Pointf p2 = transform(size.Width,0); 
+            Geometry::Pointf p3 = transform(size.Width,size.Height); 
+            Geometry::Pointf p4 = transform(0,size.Height); 
 
             Draw(image, p1, p2, p3, p4, t1, t2, t3, t4, color);
         }
