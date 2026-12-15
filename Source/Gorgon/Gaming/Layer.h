@@ -55,56 +55,15 @@ namespace Gorgon::Gaming{
 
             Gorgon::Graphics::Layer::Draw(image, p1, p2, p3, p4, tex1, tex2, tex3, tex4, color);
         }
-        /// @brief  Draws a spritesheet with full transform and pivot-size  
-        /// @param image spritesheet / atlas
-        /// @param rect the rectangular region inside of the spritesheet(pivot & size) which we will use it to take the texture part we want
-        /// @param position world-screen location 
-        /// @param rotation world-screen rotation 
-        /// @param size world-screen size
-        /// @param color color tint
-        void Draw(const Gorgon::Graphics::TextureSource &image ,const Geometry::Rectanglef& rect,const Geometry::Pointf& position,float rotation,const Geometry::Sizef& size,Gorgon::Graphics::RGBAf color = Gorgon::Graphics::RGBAf(1.f)){
-            auto imgsize = image.GetImageSize();
-            if(imgsize.Width == 0 || imgsize.Height == 0) return;
-
-            //normalize u - v coordinates 
-            float u0 = rect.X / imgsize.Width;
-            float v0 = rect.Y / imgsize.Height;
-            float u1 = (rect.X + rect.Width)  / imgsize.Width;
-            float v1 = (rect.Y + rect.Height) / imgsize.Height;
-
-            const Geometry::Pointf *c = image.GetCoordinates(); 
-            auto lerpUV = [&](float u, float v) {
-                return Geometry::Pointf(
-                    c[0].X + (c[2].X - c[0].X) * u,
-                    c[0].Y + (c[2].Y - c[0].Y) * v
-                );
-            };
-
-            Geometry::Pointf t1 = lerpUV(u0, v0);
-            Geometry::Pointf t2 = lerpUV(u1, v0);
-            Geometry::Pointf t3 = lerpUV(u1, v1);
-            Geometry::Pointf t4 = lerpUV(u0, v1);
-
-            float hw = size.Width  * 0.5f;
-            float hh = size.Height * 0.5f;
-            float cs = std::cos(rotation);
-            float sn = std::sin(rotation);
-
-            auto transform = [&](float x, float y) {
-                return Geometry::Pointf(
-                    position.X + x * cs - y * sn,
-                    position.Y + x * sn + y * cs
-                );
-            };
-
-            Geometry::Pointf p1 = transform(-hw, -hh); 
-            Geometry::Pointf p2 = transform( hw, -hh); 
-            Geometry::Pointf p3 = transform( hw,  hh); 
-            Geometry::Pointf p4 = transform(-hw,  hh); 
-
-            Draw(image, p1, p2, p3, p4, t1, t2, t3, t4, color);
+        // Draw a specific region on a texture with position and size
+        virtual void Draw(
+            const Gorgon::Graphics::TextureSource &image ,
+            const Geometry::Rectanglef& rect,
+            const Geometry::Pointf& position,
+            const Geometry::Sizef& size,
+            Gorgon::Graphics::RGBAf color = Gorgon::Graphics::RGBAf(1.f)) override{
+            Gorgon::Graphics::TextureTarget::Draw(image,rect,position,size,color);
         }
-
         /// Prefer using Draw functions of image or animations
         virtual void Draw(const Gorgon::Graphics::TextureSource &image, Gorgon::Graphics::Tiling tiling, const Geometry::Rectanglef &location, Gorgon::Graphics::RGBAf color = Gorgon::Graphics::RGBAf(1.f)) override{
             Graphics::Layer::Draw(image,tiling,location,color);    
