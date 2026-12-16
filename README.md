@@ -1,4 +1,4 @@
-# Gorgon Library 4.2
+# Gorgon Library 4.3
 
 Gorgon is a cross-platform framework for games and visual applications. It provides a powerful, flexible, and easy to use set of tools for creating games, GUI, computer graphics and image processing applications. Gorgon abstracts OS, graphics, audio, and input handling natively on Windows and Linux. It has a built-in programming language called GScript which has a similar syntax to Basic/Fortran.
 
@@ -13,7 +13,7 @@ Gorgon is a cross-platform framework for games and visual applications. It provi
 * **Input & Shortcuts** (Keyboard & mouse event handling, modifier tracking, KeyRepeater, customizable Shortcut manager with multi-key chords and color bindings)
 * **RGB Hardware Lighting Support** (Backend-agnostic RGB integration for keyboards, LED strips, and single LEDs with capability queries and OpenRGB backend; custom effects [fade, pulse, blink, explosion, swipe, reactive], progressbars, shortcut action-key highlighting)
 * **Animation System** (Governors, Controllers, Timers, tweening, and timeline progress tracking)
-* **Audio & Sound** (Multi-channel sound playback, 3D spatial audio environment, streaming audio controllers, PulseAudio backend, format loaders for WAV, OGG Vorbis, FLAC)
+* **Audio & Sound** (Multi-channel sound playback, 3D spatial audio environment, streaming audio controllers, built-in Synthesizer with Gorgon Music Macro [GMM] language & tool, PulseAudio and WASAPI backends, format loaders for WAV, OGG Vorbis, FLAC)
 * **Scripting Engine (GScript)** (Embedded language compiler & virtual machine, AST & intermediate bytecode generation, runtime scopes, reflection & C++ binding)
 * **Containers & Math** (Geometry primitives [Points, Sizes, Rectangles, Bounds], Collection, Hashmap, basic_Image, math utilities)
 * **Filesystem & I/O** (Cross-platform file & directory abstraction, memory streams, URI parsing, JSON serialization with automatic resource loading)
@@ -48,7 +48,7 @@ sudo apt-get update && sudo apt-get install build-essential cmake ninja-build pk
 libx11-dev libxinerama-dev libxrandr-dev libxext-dev \
 libpng-dev libjpeg-dev zlib1g-dev liblzma-dev \
 doxygen libfreetype-dev libpulse-dev libfontconfig1-dev \
-libflac-dev libogg-dev libvorbis-dev libcurl4-openssl-dev \
+flac libflac-dev libogg-dev libvorbis-dev libcurl4-openssl-dev \
 libvulkan-dev libvulkan-memory-allocator-dev glslc \
 libgl1-mesa-dev libglew-dev
 ```
@@ -59,9 +59,11 @@ sudo dnf install gcc g++ cmake ninja-build pkgconf-pkg-config \
 libX11-devel libXinerama-devel libXrandr-devel libXext-devel \
 libpng-devel libjpeg-turbo-devel zlib-devel xz-devel \
 doxygen freetype-devel pulseaudio-libs-devel fontconfig-devel \
-flac-devel libogg-devel libvorbis-devel libcurl-devel \
+flac flac-devel libogg-devel libvorbis-devel libcurl-devel \
 vulkan-loader-devel vulkan-headers VulkanMemoryAllocator-devel glslc glew-devel
 ```
+
+Install the `flac` package in addition to the development package on Linux. Gorgon's installed CMake package uses `find_dependency(FLAC)`, and on Fedora and Debian-family systems the FLAC command-line tools may be split out of `flac-devel` or `libflac-dev`.
 
 ---
 
@@ -103,11 +105,12 @@ On Linux, installation doesn't require an IDE. You can configure, build, and ins
    ```bash
    cmake --preset Default
    ```
-2. Build and Install Gorgon system-wide (this automatically builds and installs both Release and Debug variants):
+2. In VS Code, use the regular build presets such as `Default-Debug` or `Default-Release` for day-to-day builds. Do not use the `Linux-Install-SDK` build preset from the VS Code Build command, because its elevated install step may not surface a password prompt reliably inside VS Code.
+3. Build and install Gorgon system-wide from a standalone terminal instead (this automatically builds and installs both Release and Debug variants):
    ```bash
    cmake --build build/Default --target install_sdk
    ```
-   *(Note: This target automatically handles privilege elevation. A visual GUI prompt or terminal window will appear asking for your sudo password to copy files to `/usr/local`).*
+   *(Note: This target automatically handles privilege elevation. Run it from a normal terminal so the password prompt can be displayed correctly while files are copied to `/usr/local`.)*
 
 ### Building the OpenGL Variant (`Gorgon_gl`)
 Vulkan is the default graphics backend (`Gorgon`). To build and install the OpenGL variant (`Gorgon_gl`) alongside it, pass `-DGraphicsLibrary=OpenGL` when configuring:
@@ -169,3 +172,19 @@ int Main(const std::vector<std::string>& args) {
 ```
 
 Check the `Examples` folder for sample programs. Copy them to your development directories and load them up using VS Code, compile them in the terminal, or use `cmake-gui` to create project files.
+
+---
+
+## File Association (GMM Tool)
+
+The `gmm` tool supports `.gmm` file associations so that double-clicking a `.gmm` file opens it in the GMM player. To register the file association after building:
+
+### Linux
+```bash
+cmake --build build/Default --target gmm-register-file-association:Debug
+```
+
+### Windows
+```cmd
+cmake --build build/WindowsDefault --target gmm-register-file-association:Debug
+```
