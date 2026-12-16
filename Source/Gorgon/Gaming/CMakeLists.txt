@@ -5,12 +5,20 @@ target_sources(Gorgon
     FILES
 		../Graphics/Layer.h
 		../Graphics/Shaders.h
-        Layer.h
+        AssetManager.h
         Camera.h
+        Scene.h
+        InputManager.hpp
+        Layer.h
+        Object.h
 )
 
 target_sources(Gorgon
     PRIVATE
 		Layer.cpp
 		Camera.cpp
+		Scene.cpp
 )
+
+add_subdirectory(Components)
+add_subdirectory(ECS)
