@@ -2,7 +2,7 @@
 
 #include<Gorgon/Geometry.h> 
 namespace Gorgon::Component{
-    struct Camera{
+    struct Camera2D{
         Gorgon::Geometry::Pointf offset={0.0f,0.0f};
         float zoom=1;
         float rotation=0;

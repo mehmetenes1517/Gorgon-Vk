@@ -7,8 +7,9 @@
 #include"Components/Transform.h"
 #include"Components/AnimationPlayer.h"
 #include"Components/Sprite.h"
-#include"Components/Camera.h"
-namespace Gorgon::Gaming{
+#include"Components/Camera2D.h"
+namespace Gorgon{
+    namespace Gaming{
 
     class Object;
     class Scene : public Gorgon::Scene
@@ -23,8 +24,8 @@ namespace Gorgon::Gaming{
         virtual void Activate() override;
         virtual void KeyEvent(Gorgon::Input::Key, float) override;
         
-        Object CreateSpriteObject(const Gorgon::Component::Transform& t,const Gorgon::Component::Sprite& s);
-        Object CreateAnimatedObject(const Gorgon::Component::Transform& t,Gorgon::Component::AnimationPlayer&& a);
+        Object CreateSpriteObject(const Geometry::Pointf& position, const Geometry::Sizef& size ,const std::string& bitmapTag,const Geometry::Rectanglef& bitmaprect);
+        Object CreateAnimatedObject(const Geometry::Pointf& position, const Geometry::Sizef& size ,const std::string& animationTag,bool loop);
         
         InputManager& GetInputManager(){return inputManager;}
         AssetManager& GetAssetManager(){return assetManager;}
@@ -58,4 +59,5 @@ namespace Gorgon::Gaming{
         Gorgon::Gaming::Layer game;
         Gorgon::ECS::World world;
     };
-};
+    }
+}

@@ -4,7 +4,7 @@ target_sources(Gorgon
     BASE_DIRS "${PROJECT_SOURCE_DIR}/Source"
     FILES
         AnimationPlayer.h
-        Camera.h
+        Camera2D.h
         Sprite.h
         Transform.h
 )
