@@ -17,6 +17,16 @@ namespace Gorgon::Gaming{
                 b.Import(filename);
                 b.Prepare();
             }
+            void LoadBitmap(const std::string& tag,const std::string& BitmapAtlasTag,const Gorgon::Geometry::Sizef& tileSize,uint32_t row,uint32_t column){
+                auto& atlasImage=bitmaps[BitmapAtlasTag];
+                Gorgon::Graphics::Bitmap bmap=atlasImage.Slice(Geometry::Bounds(
+                    Geometry::Point(column*tileSize.Width,row*tileSize.Height),
+                    Geometry::Size(tileSize.Width,tileSize.Height)
+                ));
+                bmap.Prepare();
+                bitmaps[tag]=std::move(bmap);
+                
+            }
             void LoadAnimation(const std::string& animTag,const std::string& BitmapAtlasTag,const Gorgon::Geometry::Sizef& frameSize,uint32_t row,uint32_t columnStart,uint32_t columnEnd,uint32_t milliseconds){
                 LoadAnimation(animTag,bitmaps[BitmapAtlasTag],frameSize,row,columnStart,columnEnd,milliseconds);
             }
