@@ -7,4 +7,5 @@ target_sources(Gorgon
         Camera2D.h
         Sprite.h
         Transform.h
+        Tilemap.h
 )

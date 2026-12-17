@@ -1,5 +1,10 @@
 #include"Scene.h"
 #include"Object.h"
+#include"Components/Transform.h"
+#include"Components/AnimationPlayer.h"
+#include"Components/Sprite.h"
+#include"Components/Camera2D.h"
+#include"Components/Tilemap.h"
 namespace Gorgon::Gaming{
 
     void Scene::activate_scene() {
@@ -45,13 +50,24 @@ namespace Gorgon::Gaming{
         using Gorgon::Component::Transform;
         using Gorgon::Component::Camera2D;
         using Gorgon::Component::Sprite;
+        using Gorgon::Component::Tilemap;
         using Gorgon::Component::AnimationPlayer;
         using Gorgon::Geometry::Rectanglef;
         using Gorgon::Geometry::Pointf;
         using Gorgon::ECS::ScriptStage;
 
         game.Clear();
-        
+        world.Each<Transform,Tilemap>([&](Transform& transform,Tilemap& tilemap){
+            for (size_t i = 0; i < tilemap.h; i++)
+            {
+                for (size_t j = 0; j < tilemap.h; j++){
+                    std::string type=tilemap.tileTypes[tilemap.tiles[i*tilemap.w+j]];
+                    auto* bitmap=assetManager.Bitmap(type);
+                    bitmap->DrawStretched(game,Gorgon::Geometry::Rectanglef(Pointf(j*bitmap->GetWidth(),i*bitmap->GetHeight()),bitmap->GetSize()));
+                }
+            }
+            
+        });
         world.Each<Sprite , Transform>([&](Sprite& sprite,Transform& transform){
             game.Draw(*sprite.bitmap,Rectanglef(sprite.pivot,sprite.size),transform.position,transform.size);
         });
