@@ -63,7 +63,7 @@ namespace Gorgon::Gaming{
                 for (size_t j = 0; j < tilemap.h; j++){
                     std::string type=tilemap.tileTypes[tilemap.tiles[i*tilemap.w+j]];
                     auto* bitmap=assetManager.Bitmap(type);
-                    bitmap->DrawStretched(game,Gorgon::Geometry::Rectanglef(Pointf(j*bitmap->GetWidth(),i*bitmap->GetHeight()),bitmap->GetSize()));
+                    bitmap->DrawStretched(game,Gorgon::Geometry::Rectanglef(Pointf(transform.position.X+ j*bitmap->GetWidth(),transform.position.Y+i*bitmap->GetHeight()),bitmap->GetSize()));
                 }
             }
             
