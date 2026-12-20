@@ -6,8 +6,8 @@ target_sources(Gorgon
         Entity.h
         EntityAllocator.h
         IPool.h
-        IScriptable.h
         Pool.h
+        Script.h
         ScriptPool.h
         World.h
 )
@@ -15,7 +15,6 @@ target_sources(Gorgon
 target_sources(Gorgon
     PRIVATE
         EntityAllocator.cpp
-        IScriptable.cpp
         ScriptPool.cpp
         World.cpp
 )

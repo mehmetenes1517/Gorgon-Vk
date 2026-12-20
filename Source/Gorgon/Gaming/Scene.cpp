@@ -1,5 +1,6 @@
 #include"Scene.h"
 #include"Object.h"
+#include<Gorgon/Scene/SceneManager.h>
 #include"Components/Transform.h"
 #include"Components/AnimationPlayer.h"
 #include"Components/Sprite.h"
@@ -7,43 +8,39 @@
 #include"Components/Tilemap.h"
 namespace Gorgon::Gaming{
 
-    void Scene::activate_scene() {
-        if(isactive) return;
-        if(!parent)
-        throw std::runtime_error("This scene has no parent");
-        parent->Add(main);
+    Scene::Scene(Gorgon::SceneID id, bool mouseinput): 
+        Gorgon::SceneBase(id),
+        Shortcuts(*this),
+        ui(uilayer),
+        world(*this)
+    {
+        ui.SetFocusStrategy(UI::WidgetContainer::Strict);
         main.Add(graphics);
         graphics.Add(game);
-        
-        parent->Add(ui);
-        ui.Resize(Gorgon::UI::Pixels(parent->GetInteriorSize()));
-        
-        Gorgon::Animation::Governor::Activate();
-        isactive = true;
-        if(first) {
-            first = false;
-            first_activation();
-        }
-        
-        activate();
-        ActivatedEvent();
+        if(mouseinput) main.Add(mouse);
+        main.Add(uilayer);
     }
-    void Scene::deactivate_scene() {
-        if(!isactive) return;
-        deactivate();
-        if(main.HasParent())
-        main.GetParent().Remove(main);
-        
-        ui.Remove();
-        
-        Gorgon::Animation::Governor::Default().Activate();
-        isactive = false;
-        DeactivatedEvent();
+    Scene::Scene(Gorgon::SceneManager &parent, Gorgon::SceneID id, bool mouseinput): 
+        Scene(id,mouseinput)
+    {
+        this->parent=&parent;
     }
     
-    void Scene::Activate() {
-        if(parent)
-        parent->SwitchScene(id);
+    void Scene::on_activate() {
+        parent->SetFocusStrategy(ui.GetFocusStrategy());
+        ui.BoundsChanged();
+    }
+    void Scene::on_deactivate() {
+        ui.RemoveFocus();
+    }
+    void Scene::on_resized(const Geometry::Size &newsize) {
+        ui.BoundsChanged();
+    }
+    bool Scene::key_preview(Gorgon::Input::Key key, float pressed) {
+        return ui.KeyPressed(key,pressed);
+    }
+    bool Scene::char_preview(Char c) {
+        return ui.CharacterPressed(c);
     }
     
     void Scene::render(){
@@ -57,10 +54,11 @@ namespace Gorgon::Gaming{
         using Gorgon::ECS::ScriptStage;
 
         game.Clear();
+        //tilemaps are drawn first to stay in the background
         world.Each<Transform,Tilemap>([&](Transform& transform,Tilemap& tilemap){
             for (size_t i = 0; i < tilemap.h; i++)
             {
-                for (size_t j = 0; j < tilemap.h; j++){
+                for (size_t j = 0; j < tilemap.w; j++){
                     std::string type=tilemap.tileTypes[tilemap.tiles[i*tilemap.w+j]];
                     auto* bitmap=assetManager.Bitmap(type);
                     bitmap->DrawStretched(game,Gorgon::Geometry::Rectanglef(Pointf(transform.position.X+ j*bitmap->GetWidth(),transform.position.Y+i*bitmap->GetHeight()),bitmap->GetSize()));
@@ -74,6 +72,7 @@ namespace Gorgon::Gaming{
 
 
         world.Each<AnimationPlayer ,Transform>([&](AnimationPlayer& anim,Transform& transform){
+            //swapping left and right edges mirrors the animation
             if(anim.flip){
                 Pointf topright=Pointf(transform.position.X+transform.size.Width,transform.position.Y);
                 Pointf bottomleft=Pointf(transform.position.X,transform.position.Y+transform.size.Height);
@@ -94,8 +93,10 @@ namespace Gorgon::Gaming{
 
         world.RunScriptStage(ScriptStage::FRAME,delta);
         world.Step(delta);   
+        //pressed and released states are valid only for a single frame
         inputManager.Clear();  
         
+        //if there are multiple cameras, the last one is used
         world.Each<Camera2D ,Transform>([&](Camera2D& camera,Transform& transform){
             game.GetCamera()=Gorgon::Gaming::Camera{
                 Pointf(transform.position.X+transform.size.Width/2,transform.position.Y+transform.size.Height/2),
@@ -106,7 +107,8 @@ namespace Gorgon::Gaming{
         });
     }
     
-    void Scene::KeyEvent(Gorgon::Input::Key key, float pressed) { 
+    void Scene::keyevent(Gorgon::Input::Key key, float pressed) { 
+        //escape closes the application
         if(key==Gorgon::Input::Keyboard::Keycodes::Escape && pressed) exit(0);
         inputManager.DetectKeys(key,pressed);
     }

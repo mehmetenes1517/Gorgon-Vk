@@ -6,6 +6,7 @@
 
 namespace Gorgon::ECS{
 
+    /// Creates entities and recycles the ids of the removed ones.
     class EntityAllocator
     {
         protected:
@@ -13,8 +14,13 @@ namespace Gorgon::ECS{
             std::vector<uint32_t> freeIds;//ids that are freed before
 
         public:
+            /// Creates a new entity, reuses a free id if there is any.
             Entity Create();
+            /// Invalidates the entity and frees its id.
             void Remove(const Entity& e);
-            bool isValid(const Entity& e) const; 
+            /// Returns whether the entity is still alive.
+            bool isValid(const Entity& e) const;
+            /// @brief Returns the entity that currently owns the given id
+            Entity Get(uint32_t id) const{return Entity{id,generations[id]};}
     };
 };

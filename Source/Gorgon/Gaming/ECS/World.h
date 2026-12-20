@@ -24,35 +24,51 @@ namespace Gorgon::ECS{
     /// @brief low level ecs class that manages entities and component pools 
     class World{
         public:
+            /// Creates and validates entities.
             EntityAllocator entityAllocator;
+            /// @brief indexed by TypeId. Type ids are shared between worlds, therefore it can contain
+            /// nullptr for the component types that are not used in this world
             std::vector<std::unique_ptr<IPool>> componentPools;
-            ScriptPool scriptPool;
+            /// Manages scripts of all types.
+            ScriptManager scripts;
+            /// Entities that will be destroyed in the next flush.
             std::vector<Entity> toDestroy;
             
-            World(Gorgon::Gaming::Scene& scene):scriptPool(scene){}
+            /// Creates an empty world for the given scene.
+            World(Gorgon::Gaming::Scene& scene):scripts(scene){}
+            /// Creates an entity without any components.
             Entity CreateEntity();
+            /// Marks the entity to be destroyed in the next flush.
             void RemoveEntity(const Entity& e);
+            /// Destroys the marked entities with their scripts and components.
             void FlushEntities();
+            /// @brief whether the entity will be destroyed in the next flush
+            bool IsDestroying(const Entity& e) const;
 
 
+            /// Adds a script to the entity, one script of each type is allowed.
             template<class T>
             void AddScript(const Entity& e){
-                if(scriptPool.Has(e)) return;
-                scriptPool.Add<T>(e);
+                //id of a destroyed entity is reused, script should not be left to the next owner
+                if(!Has(e) || IsDestroying(e)) return;
+                scripts.Add<T>(e);
             }
+            /// Returns the script of the entity or nullptr.
             template<class T>
             T* GetScript(const Entity& e){
-                if(!scriptPool.Has(e)) return nullptr;
-                return static_cast<T*>(scriptPool.Get<T>(e));
+                if(!Has(e)) return nullptr;
+                return scripts.Get<T>(e);
             }
             //Component Mechanics
+            /// Creates the pool of the component type if it does not exist.
             template<class T>
             void RegisterPool(){
-                auto pool=std::make_unique<Pool<T>>();
-                TypeId<Pool<T>>();
-                componentPools.push_back(std::move(pool));
+                size_t id=TypeId<Pool<T>>();
+                if(id>=componentPools.size()) componentPools.resize(id+1);
+                if(!componentPools[id]) componentPools[id]=std::make_unique<Pool<T>>();
             }
             
+            /// Returns the pool of the component type or nullptr.
             template<class T>
             Pool<T>* GetPool(){
                 size_t id=TypeId<Pool<T>>();
@@ -60,6 +76,7 @@ namespace Gorgon::ECS{
                 return static_cast<Pool<T>*>(componentPools[id].get());
             } 
 
+            /// Copies the component to the entity, ignored if it already has one.
             template<class T>
             void AddComponent(const Entity& e,const T& component){
                 if(!entityAllocator.isValid(e)){
@@ -75,6 +92,7 @@ namespace Gorgon::ECS{
                 if(!pool) return;
                 pool->Add(e,component);
             }
+            /// Moves the component to the entity, ignored if it already has one.
             template<class T>
             void AddComponent(const Entity& e,T&& component){
                 if(!entityAllocator.isValid(e)){
@@ -91,17 +109,23 @@ namespace Gorgon::ECS{
                 pool->Add(e,std::forward<T>(component));
             }
 
+            /// Returns the component or nullptr. Do not store the pointer, pools can move components.
             template<class T> 
             T* GetComponent(const Entity& e){
+                if(!Has(e)) return nullptr;
                 Pool<T>* pool=GetPool<T>();
                 if(!pool) return nullptr;
                 if(!pool->Has(e)) return nullptr;
                 return pool->Get(e);
             }
             
+            /// Returns whether the entity is alive.
             bool Has(const Entity& e);
+            /// Calls the hook of the given stage on every script.
             void RunScriptStage(ScriptStage stage=ScriptStage::ACTIVE,unsigned int dt=0);
 
+            /// Calls f for each entity that has all of the given components. f takes references to the
+            /// components, optionally preceded by the entity. Do not add or remove these components in f.
             template<class... Ts, class F>
             void Each(F&& f) {
                 static_assert(sizeof...(Ts) > 0, "each en az bir bileşen ister");
@@ -120,7 +144,7 @@ namespace Gorgon::ECS{
                 std::vector<uint32_t> list = *lead;
 
                 for (uint32_t id : list) {
-                    Entity e{id,0}; 
+                    Entity e=entityAllocator.Get(id);
 
                     if (!std::apply([&](auto*... p) { return (p->Has(e) && ...); }, pools))
                         continue;
@@ -133,6 +157,7 @@ namespace Gorgon::ECS{
                     }, pools);
                 }
             }
+            /// Activates pending scripts, then destroys the marked entities.
             void Step(unsigned int delta);
     };
 };

@@ -9,8 +9,11 @@ namespace Gorgon::Gaming{
     class InputManager{
         private:
         
+        /// Keys that are currently held down.
         std::unordered_map<Gorgon::Input::Key,bool> inputMap;
+        /// Keys that are pressed in this frame.
         std::unordered_map<Gorgon::Input::Key,bool> inputMapPressed;
+        /// Keys that are released in this frame.
         std::unordered_map<Gorgon::Input::Key,bool> inputMapReleased;
         
         public:

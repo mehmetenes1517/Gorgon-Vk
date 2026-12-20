@@ -5,6 +5,7 @@
 #include"../Graphics/Shaders.h"
 namespace Gorgon::Gaming{
 
+    /// Graphics layer that is drawn through a camera.
     class Layer : public Gorgon::Graphics::Layer {
         public:
         /// Initializing constructor
@@ -28,6 +29,7 @@ namespace Gorgon::Gaming{
             Swap(other);
         }
         
+        /// Swaps the contents of two layers.
         void Swap(Layer &other) {
             Graphics::Layer::Swap(other);
         }
@@ -69,6 +71,7 @@ namespace Gorgon::Gaming{
             Graphics::Layer::Draw(image,tiling,location,color);    
         }
 
+        /// Removes everything drawn on the layer.
         virtual void Clear() override {
             Graphics::Layer::Clear();
         }
@@ -99,6 +102,7 @@ namespace Gorgon::Gaming{
         /// Changes the tint color of the layer, every image pixel will be multiplied by this color
         virtual Graphics::RGBAf GetColor() const { return color; }
 
+        /// Returns the size of the drawing target.
         virtual Geometry::Size GetTargetSize() const override {
             return Graphics::Layer::GetTargetSize();
         }
@@ -119,10 +123,13 @@ namespace Gorgon::Gaming{
         }
         using Gorgon::Layer::GetSize;
 
+        /// Returns the camera of the layer, it can be modified.
         Camera& GetCamera(){return camera;}
                 
         protected:
+            /// Camera that is applied while rendering.
             Camera camera{};
+            /// Reserved for tiling, not used yet.
             Geometry::Pointf TileSize{};//TODO!
     };
 };
