@@ -6,10 +6,6 @@ namespace Gorgon::Component{
     struct SpriteRenderer : public ComponentBase {
         using ComponentBase::ComponentBase;
         
-        SpriteRenderer(Gorgon::Gaming::Object obj, const std::string &spriteTag)
-        : ComponentBase(obj) {
-            SetDrawable(spriteTag);
-        }
         
         // kopyalama yasak: iki nesne aynı animasyonu silmesin
         SpriteRenderer(const SpriteRenderer &) = delete;
@@ -50,9 +46,14 @@ namespace Gorgon::Component{
                 size = sprite->GetSize();
             }
         }
-        
-        // ... getter/setter'lar aynı
-        
+        void SetDrawable(const std::string &spriteTag, Gorgon::Animation::ControllerBase &ctrl) {
+            release();
+            if(auto *p = owner().GetScene()->GetAssetManager().Get(spriteTag)) {
+                drawable = &p->CreateAnimation(ctrl);   
+                size = p->GetSize();
+            }
+        }
+        void ClearDrawable() { release(); }
         private:
         void release() {
             if(drawable) drawable->DeleteAnimation();

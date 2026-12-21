@@ -127,7 +127,8 @@ namespace Gorgon::Gaming{
         t.position = position;
         t.scale = scale;
         obj.AddComponent<Component::Transform>(std::move(t));
-        obj.AddComponent<Component::SpriteRenderer>(Component::SpriteRenderer(obj, bitmapTag));
+        obj.AddComponent<Component::SpriteRenderer>(Component::SpriteRenderer(obj));
+        obj.GetComponent<Component::SpriteRenderer>()->SetDrawable(bitmapTag);
         return obj;
     }
 
@@ -139,8 +140,9 @@ namespace Gorgon::Gaming{
         t.scale = scale;
         t.order = 0;
         obj.AddComponent<Component::Transform>(std::move(t));
-        obj.AddComponent<Component::SpriteRenderer>(Component::SpriteRenderer(obj, animationTag));
-        obj.AddComponent<Component::AnimationPlayer>(Component::AnimationPlayer(obj, loop));
+        obj.AddComponent<Component::SpriteRenderer>(Component::SpriteRenderer(obj));
+        obj.AddComponent<Component::AnimationPlayer>(Component::AnimationPlayer(obj));
+        obj.GetComponent<Component::AnimationPlayer>()->SetClip(animationTag,loop);
         return obj;
     }
 
