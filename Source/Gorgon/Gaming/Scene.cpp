@@ -100,14 +100,12 @@ namespace Gorgon::Gaming{
             for (size_t i=0;i<gameLayers.size();i++)
             {   
                 if(transform.order>=gameLayers.size()){ continue;}
-                if(transform.order==i){
-                    gameLayers[i].GetCamera()=Gorgon::Gaming::Camera{
-                        camera.target,
-                        camera.offset,
-                        camera.zoom,
-                        camera.rotation
-                    };
-                }
+                gameLayers[i].GetCamera()=Gorgon::Gaming::Camera{
+                    camera.target,
+                    camera.offset,
+                    camera.zoom,
+                    camera.rotation
+                };
             }
         });
     }
