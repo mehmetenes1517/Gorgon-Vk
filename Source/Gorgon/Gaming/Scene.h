@@ -8,10 +8,6 @@
 #include"ECS/World.h"
 #include"AssetManager.h"
 #include"InputManager.hpp"
-#include"Components/Transform.h"
-#include"Components/AnimationPlayer.h"
-#include"Components/Sprite.h"
-#include"Components/Camera2D.h"
 namespace Gorgon{
     namespace Gaming{
 
@@ -33,10 +29,10 @@ namespace Gorgon{
         
         /// Creates an object that draws the bitmap with the given tag. The bitmap should already be
         /// loaded. bitmaprect is not used yet, the entire bitmap is drawn.
-        Object CreateSpriteObject(const Geometry::Pointf& position, const Geometry::Sizef& size ,const std::string& bitmapTag,const Geometry::Rectanglef& bitmaprect);
+        Object CreateSpriteObject(const Geometry::Pointf& position, const Geometry::Sizef& scale ,const std::string& bitmapTag,const Geometry::Rectanglef& bitmaprect);
         /// Creates an object that plays the animation with the given tag. The animation should
         /// already be loaded.
-        Object CreateAnimatedObject(const Geometry::Pointf& position, const Geometry::Sizef& size ,const std::string& animationTag,bool loop);
+        Object CreateAnimatedObject(const Geometry::Pointf& position, const Geometry::Sizef& scale ,const std::string& animationTag,bool loop);
         
         /// Keyboard shortcut and action key manager scoped to this scene
         Input::Shortcuts Shortcuts;
@@ -100,8 +96,9 @@ namespace Gorgon{
         InputManager inputManager;
         /// Assets of the scene.
         AssetManager assetManager;
-        /// Layer that the components are drawn on, uses the camera.
-        Gorgon::Gaming::Layer game;
+        /// Layers that the components are drawn on, each can use camera ,.
+        /// order inside of the Component::Transform specifies the layer order
+        std::array<Gorgon::Gaming::Layer,16> gameLayers;
         /// Entities, components and scripts of the scene.
         Gorgon::ECS::World world;
     };

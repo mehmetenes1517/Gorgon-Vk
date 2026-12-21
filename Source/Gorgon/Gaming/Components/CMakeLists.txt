@@ -5,7 +5,7 @@ target_sources(Gorgon
     FILES
         AnimationPlayer.h
         Camera2D.h
-        Sprite.h
         Transform.h
-        Tilemap.h
+        ComponentBase.h
+        SpriteRenderer.h
 )

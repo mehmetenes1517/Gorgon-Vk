@@ -3,6 +3,9 @@
 #include"Scene.h"
 #include<forward_list>
 #include<iterator>
+#include<string>
+#include<stdexcept>
+
 namespace Gorgon::Gaming{
 
     /// Easy to use handle for an entity in a scene. Copies refer to the same entity.
@@ -19,6 +22,8 @@ namespace Gorgon::Gaming{
         bool isActive=true;
         public:
         
+        Gorgon::Gaming::Scene* GetScene(){return scene;}
+
         /// Destroys the entity at the end of the frame.
         void Destroy(){scene->GetWorld().RemoveEntity(e);}
         /// Sets the active state. It has no effect on the entity yet.

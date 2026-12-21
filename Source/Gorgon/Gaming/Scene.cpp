@@ -3,9 +3,8 @@
 #include<Gorgon/Scene/SceneManager.h>
 #include"Components/Transform.h"
 #include"Components/AnimationPlayer.h"
-#include"Components/Sprite.h"
 #include"Components/Camera2D.h"
-#include"Components/Tilemap.h"
+
 namespace Gorgon::Gaming{
 
     Scene::Scene(Gorgon::SceneID id, bool mouseinput): 
@@ -16,7 +15,12 @@ namespace Gorgon::Gaming{
     {
         ui.SetFocusStrategy(UI::WidgetContainer::Strict);
         main.Add(graphics);
-        graphics.Add(game);
+        Gorgon::Graphics::Layer* last=&graphics;
+        for (auto& layer:gameLayers)
+        {
+            last->Add(layer);
+            last=&layer;
+        }
         if(mouseinput) main.Add(mouse);
         main.Add(uilayer);
     }
@@ -46,41 +50,35 @@ namespace Gorgon::Gaming{
     void Scene::render(){
         using Gorgon::Component::Transform;
         using Gorgon::Component::Camera2D;
-        using Gorgon::Component::Sprite;
-        using Gorgon::Component::Tilemap;
+        using Gorgon::Component::SpriteRenderer;
         using Gorgon::Component::AnimationPlayer;
         using Gorgon::Geometry::Rectanglef;
         using Gorgon::Geometry::Pointf;
         using Gorgon::ECS::ScriptStage;
 
-        game.Clear();
-        //tilemaps are drawn first to stay in the background
-        world.Each<Transform,Tilemap>([&](Transform& transform,Tilemap& tilemap){
-            for (size_t i = 0; i < tilemap.h; i++)
-            {
-                for (size_t j = 0; j < tilemap.w; j++){
-                    std::string type=tilemap.tileTypes[tilemap.tiles[i*tilemap.w+j]];
-                    auto* bitmap=assetManager.Bitmap(type);
-                    bitmap->DrawStretched(game,Gorgon::Geometry::Rectanglef(Pointf(transform.position.X+ j*bitmap->GetWidth(),transform.position.Y+i*bitmap->GetHeight()),bitmap->GetSize()));
-                }
+       for(auto &layer : gameLayers) layer.Clear();
+
+
+        world.Each<Transform, SpriteRenderer>([&](Transform &t, SpriteRenderer &sr) {
+            if(size_t(t.order) >= gameLayers.size()) return;
+            auto *layer = (&gameLayers[t.order]);
+            auto *d = sr.Drawable();
+            if(!layer || !d || !sr.Visible()) return;
+
+            Gorgon::Geometry::Rectanglef rect={
+                    t.position,
+                    Gorgon::Geometry::Sizef(t.scale.Width * sr.Size().Width,
+                                            t.scale.Height * sr.Size().Height)
+            };
+            if(sr.Flip()){
+                rect=Gorgon::Geometry::Rectanglef(rect.TopRight(),rect.BottomLeft());
             }
             
-        });
-        world.Each<Sprite , Transform>([&](Sprite& sprite,Transform& transform){
-            game.Draw(*sprite.bitmap,Rectanglef(sprite.pivot,sprite.size),transform.position,transform.size);
+            d->DrawStretched(*layer,
+                rect,
+                sr.Tint());
         });
 
-
-        world.Each<AnimationPlayer ,Transform>([&](AnimationPlayer& anim,Transform& transform){
-            //swapping left and right edges mirrors the animation
-            if(anim.flip){
-                Pointf topright=Pointf(transform.position.X+transform.size.Width,transform.position.Y);
-                Pointf bottomleft=Pointf(transform.position.X,transform.position.Y+transform.size.Height);
-                anim.anim.DrawStretched(game,Rectanglef(topright,bottomleft));
-            }else{
-                anim.anim.DrawStretched(game,Rectanglef(transform.position,transform.size));
-            }
-        });
         world.RunScriptStage(ECS::ScriptStage::RENDER);   
     }
     void Scene::doframe(unsigned int delta) {
@@ -98,12 +96,19 @@ namespace Gorgon::Gaming{
         
         //if there are multiple cameras, the last one is used
         world.Each<Camera2D ,Transform>([&](Camera2D& camera,Transform& transform){
-            game.GetCamera()=Gorgon::Gaming::Camera{
-                Pointf(transform.position.X+transform.size.Width/2,transform.position.Y+transform.size.Height/2),
-                camera.offset,
-                camera.zoom,
-                camera.rotation
-            };
+            
+            for (size_t i=0;i<gameLayers.size();i++)
+            {   
+                if(transform.order>=gameLayers.size()){ continue;}
+                if(transform.order==i){
+                    gameLayers[i].GetCamera()=Gorgon::Gaming::Camera{
+                        camera.target,
+                        camera.offset,
+                        camera.zoom,
+                        camera.rotation
+                    };
+                }
+            }
         });
     }
     
@@ -115,27 +120,28 @@ namespace Gorgon::Gaming{
     
     bool Scene::RequiresKeyInput() const {return true;}
     
-    Object Scene::CreateSpriteObject(const Geometry::Pointf& position, const Geometry::Sizef& size ,const std::string& bitmapTag,const Geometry::Rectanglef& bitmaprect){
-        using Gorgon::Component::Transform;
-        using Gorgon::Component::Sprite;
-        
-        Graphics::Bitmap* bmap=assetManager.Bitmap(bitmapTag);
-
+    Object Scene::CreateSpriteObject(const Geometry::Pointf &position, const Geometry::Sizef &scale,
+                                 const std::string &bitmapTag, const Geometry::Rectanglef &) {
         Object obj(this);
-        obj.AddComponent<Component::Transform>(Transform{position,size});
-        obj.AddComponent<Component::Sprite>(Sprite{bmap,Geometry::Pointf(0.0f,0.0f),Geometry::Sizef(bmap->GetWidth(),bmap->GetHeight())});
+        Component::Transform t(obj);
+        t.position = position;
+        t.scale = scale;
+        obj.AddComponent<Component::Transform>(std::move(t));
+        obj.AddComponent<Component::SpriteRenderer>(Component::SpriteRenderer(obj, bitmapTag));
         return obj;
     }
-    Object Scene::CreateAnimatedObject(const Geometry::Pointf& position, const Geometry::Sizef& size ,const std::string& animationTag,bool loop=true){
-        using Gorgon::Component::Transform;
-        using Gorgon::Component::AnimationPlayer;
-        
-        auto* anim=assetManager.Animation(animationTag);
 
+    Object Scene::CreateAnimatedObject(const Geometry::Pointf &position, const Geometry::Sizef &scale,
+                                    const std::string &animationTag, bool loop) {
         Object obj(this);
-        obj.AddComponent<Component::Transform>(Transform{position,size});
-        obj.AddComponent<Component::AnimationPlayer>(AnimationPlayer{*anim,*this,loop});
+        Component::Transform t(obj);
+        t.position = position;
+        t.scale = scale;
+        t.order = 0;
+        obj.AddComponent<Component::Transform>(std::move(t));
+        obj.AddComponent<Component::SpriteRenderer>(Component::SpriteRenderer(obj, animationTag));
+        obj.AddComponent<Component::AnimationPlayer>(Component::AnimationPlayer(obj, loop));
         return obj;
     }
-    
+
 };
