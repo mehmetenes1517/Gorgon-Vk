@@ -1,5 +1,5 @@
 #pragma once
-#include"IPool.h"
+#include"BasePool.h"
 #include<vector>
 
 
@@ -9,7 +9,7 @@ namespace Gorgon::ECS{
     /// @brief Pool for Data Components
     /// @tparam T is a custom data holder class 
     template<class T>
-    class Pool: public IPool{
+    class Pool: public BasePool{
         public:
             /// @brief has 1 to 1 relation with ownerIds
             std::vector<T> dense; 
@@ -21,7 +21,7 @@ namespace Gorgon::ECS{
 
             /// Adds a copy of the component, ignored if the entity already has one.
             void Add(const Entity& e,const T& data){
-                if(Has(e)) return;
+                if(Has(e)) throw std::runtime_error("Entity already has added component!");
                 dense.push_back(data);
                 ownerIds.push_back(e.id);
                 if(sparse.size()<=e.id){
@@ -31,7 +31,7 @@ namespace Gorgon::ECS{
             }
             /// Adds the component by moving, ignored if the entity already has one.
             void Add(const Entity& e,T&& data){
-                if(Has(e)) return;
+                if(Has(e)) throw std::runtime_error("Entity already has added component!");
                 dense.push_back(std::forward<T>(data));
                 ownerIds.push_back(e.id);
                 if(sparse.size()<=e.id){
@@ -62,7 +62,7 @@ namespace Gorgon::ECS{
                 return &dense[pairId];                    
             }
             /// Returns whether the entity has a component in this pool.
-            bool Has(const Entity& e) override{
+            bool Has(const Entity& e){
                 if(e.id>=sparse.size()){return false;}
                 uint32_t pairId=sparse[e.id];
                 if(dense.size()<=pairId || ownerIds.size()<=pairId){return false;}

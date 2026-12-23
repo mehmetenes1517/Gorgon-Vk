@@ -28,7 +28,7 @@ namespace Gorgon::ECS{
             EntityAllocator entityAllocator;
             /// @brief indexed by TypeId. Type ids are shared between worlds, therefore it can contain
             /// nullptr for the component types that are not used in this world
-            std::vector<std::unique_ptr<IPool>> componentPools;
+            std::vector<std::unique_ptr<BasePool>> componentPools;
             /// Manages scripts of all types.
             ScriptManager scripts;
             /// Entities that will be destroyed in the next flush.

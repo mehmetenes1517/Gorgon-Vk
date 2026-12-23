@@ -8,14 +8,13 @@
 #include"ECS/World.h"
 #include"AssetManager.h"
 #include"InputManager.hpp"
-namespace Gorgon{
-    namespace Gaming{
+namespace Gorgon :: Gaming{
 
     class Object;
     /// Scene for games. Contains an entity world, assets, input and a layer with a camera.
     class Scene : public Gorgon::SceneBase
     {
-        public:
+    public:
         /// Creates a scene without a manager, it cannot be activated until it has one.
         Scene(Gorgon::SceneID id = Gorgon::NoSceneID, bool mouseinput = true);
         /// Creates a scene that belongs to the given manager.
@@ -43,7 +42,7 @@ namespace Gorgon{
         AssetManager& GetAssetManager(){return assetManager;}
         
         
-        protected:
+    protected:
         /// Called only for the first time this scene is activated.
         /// Allocate your resources here.
         virtual void first_activation() override{ }
@@ -84,11 +83,11 @@ namespace Gorgon{
         /// the mouseinput parameter of the constructor is true.
         Gorgon::Input::Layer mouse;
         
-        private:
+    private:
         /// Layer that contains the UI.
         Gorgon::Layer uilayer;
         
-        protected:
+    protected:
         /// Covers the entire window, widgets in it are displayed above the game
         UI::LayerAdapter ui;
         
@@ -102,5 +101,4 @@ namespace Gorgon{
         /// Entities, components and scripts of the scene.
         Gorgon::ECS::World world;
     };
-    }
 }

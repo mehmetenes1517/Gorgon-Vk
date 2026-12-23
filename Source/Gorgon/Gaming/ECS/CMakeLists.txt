@@ -5,7 +5,7 @@ target_sources(Gorgon
     FILES
         Entity.h
         EntityAllocator.h
-        IPool.h
+        BasePool.h
         Pool.h
         Script.h
         ScriptPool.h

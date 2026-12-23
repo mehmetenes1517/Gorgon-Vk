@@ -10,7 +10,7 @@ namespace Gorgon::ECS{
             scripts.Remove(e);
             for (auto& pool:componentPools)
             {
-                if(pool && pool->Has(e)) pool->Remove(e);
+                if(pool) pool->Remove(e);
             }
             //should be the last, after this point id can be reused
             entityAllocator.Remove(e);
